@@ -11,7 +11,7 @@ export default async function ConfiguracoesPage() {
   if (!data) return <NoDevice />
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <div>
         <h1 className="text-lg font-semibold">Configurações</h1>
         <p className="mt-1 text-sm text-ink-2">

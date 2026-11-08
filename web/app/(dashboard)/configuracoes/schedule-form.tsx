@@ -123,13 +123,13 @@ export function ScheduleForm({
           <div>
             <h2 className="text-sm font-semibold">Horários de funcionamento</h2>
             <p className="mt-0.5 text-xs text-muted">
-              Para passar da meia-noite, divida em dois dias (ex.: 22:00–23:59 e 00:00–02:00).
+              Para passar da meia-noite, divida em dois dias (ex.: 22h00–23h59 e 00h00–02h00).
             </p>
           </div>
           <button
             type="button"
             onClick={copyMondayToWeekdays}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-ink-2 ring-1 ring-line transition hover:bg-surface-2 hover:text-ink"
+            className="mx-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-ink-2 ring-1 ring-line transition hover:bg-surface-2 hover:text-ink md:mx-0"
           >
             <Copy className="size-3.5" aria-hidden /> Copiar segunda para dias úteis
           </button>
@@ -212,6 +212,17 @@ export function ScheduleForm({
   )
 }
 
+// Opções de 15 em 15 min + 23:59 (fim do dia). Valor interno "HH:MM"; exibição "HHhMM".
+const TIME_OPTIONS = [
+  ...Array.from({ length: 96 }, (_, i) => {
+    const h = String(Math.floor(i / 4)).padStart(2, '0')
+    const m = String((i % 4) * 15).padStart(2, '0')
+    return `${h}:${m}`
+  }),
+  '23:59',
+]
+const showTime = (v: string) => v.replace(':', 'h')
+
 function TimeInput({
   value,
   onChange,
@@ -223,9 +234,10 @@ function TimeInput({
   invalid: boolean
   label: string
 }) {
+  // Valor salvo fora da grade de 15 min continua aparecendo como opção
+  const options = TIME_OPTIONS.includes(value) ? TIME_OPTIONS : [...TIME_OPTIONS, value].sort()
   return (
-    <input
-      type="time"
+    <select
       value={value}
       aria-label={label}
       aria-invalid={invalid}
@@ -233,6 +245,12 @@ function TimeInput({
       className={`tabular h-9 rounded-lg border bg-page px-2 text-sm outline-none focus:ring-2 focus:ring-accent/25 ${
         invalid ? 'border-critical' : 'border-line focus:border-accent'
       }`}
-    />
+    >
+      {options.map((t) => (
+        <option key={t} value={t}>
+          {showTime(t)}
+        </option>
+      ))}
+    </select>
   )
 }
