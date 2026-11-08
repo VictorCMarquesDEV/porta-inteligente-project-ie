@@ -60,7 +60,6 @@ export async function POST(request: Request) {
     p_events: parsed.data.events,
   })
   if (error) {
-    console.error('[events]', error)
     return NextResponse.json({ error: 'internal error' }, { status: 500 })
   }
 

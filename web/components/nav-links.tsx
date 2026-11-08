@@ -2,28 +2,33 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { LayoutDashboard, Settings, type LucideIcon } from 'lucide-react'
 
-const links = [
-  { href: '/', label: 'Painel' },
-  { href: '/configuracoes', label: 'Configurações' },
+export const NAV_LINKS: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: '/', label: 'Painel', icon: LayoutDashboard },
+  { href: '/configuracoes', label: 'Configurações', icon: Settings },
 ]
+
+export function isActive(pathname: string, href: string) {
+  return href === '/' ? pathname === '/' : pathname.startsWith(href)
+}
 
 export function NavLinks() {
   const pathname = usePathname()
   return (
-    <nav className="flex min-w-0 items-center gap-0.5 md:gap-1">
-      {links.map((l) => {
-        const active = l.href === '/' ? pathname === '/' : pathname.startsWith(l.href)
+    <nav className="hidden items-center gap-1 md:ml-auto md:flex">
+      {NAV_LINKS.map(({ href, label, icon: Icon }) => {
+        const active = isActive(pathname, href)
         return (
           <Link
-            key={l.href}
-            href={l.href}
+            key={href}
+            href={href}
             aria-current={active ? 'page' : undefined}
-            className={`rounded-lg px-2 py-1.5 text-sm whitespace-nowrap transition md:px-3 ${
-              active ? 'bg-surface-2 font-medium text-ink' : 'text-ink-2 hover:bg-surface-2 hover:text-ink'
-            }`}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm whitespace-nowrap transition ${active ? 'bg-surface-2 font-medium text-ink' : 'text-ink-2 hover:bg-surface-2 hover:text-ink'
+              }`}
           >
-            {l.label}
+            <Icon className="size-4" aria-hidden />
+            {label}
           </Link>
         )
       })}

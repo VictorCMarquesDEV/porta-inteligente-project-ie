@@ -217,12 +217,10 @@ export function Dashboard({ initial }: { initial: DashboardData }) {
         <ModeSwitch device={device} schedule={schedule} online={online} timezone={tz} />
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
           <StatTile
-            hero
             className="col-span-2 md:col-span-1"
-            label="Ocupação atual"
+            label={derived.peak && derived.peak.value > 0 ? `Ocupação atual · Pico: ${derived.peak.value}` : 'Ocupação atual'}
             icon={Users}
             value={derived.currentOccupancy.toLocaleString('pt-BR')}
-            detail={derived.peak && derived.peak.value > 0 ? `Pico: ${derived.peak.value}` : 'Pessoas no local'}
           />
           <StatTile
             label="Entradas hoje"
@@ -231,12 +229,14 @@ export function Dashboard({ initial }: { initial: DashboardData }) {
           />
           <StatTile label="Saídas hoje" icon={ArrowLeftFromLine} value={derived.exitsToday.toLocaleString('pt-BR')} />
           <StatTile
+            className="col-span-2 md:col-span-1"
             label="Porta"
             icon={doorOpen ? DoorOpen : DoorClosed}
             tone={doorOpen && device.desired_mode === 'security' ? 'critical' : 'muted'}
             value={device.door_state == null ? '—' : doorOpen ? 'Aberta' : 'Fechada'}
           />
           <StatTile
+            className="col-span-2 md:col-span-1"
             label="Alarmes hoje"
             icon={Siren}
             tone={alarmsToday > 0 ? 'critical' : 'muted'}
@@ -247,7 +247,6 @@ export function Dashboard({ initial }: { initial: DashboardData }) {
             label="Permanência média"
             icon={Timer}
             value={derived.dwellMin != null ? `≈ ${Math.round(derived.dwellMin)} min` : '—'}
-            detail="Estimativa (Lei de Little)"
           />
         </div>
       </div>
@@ -271,7 +270,7 @@ export function Dashboard({ initial }: { initial: DashboardData }) {
         <WeeklyHeatmap data={initial.heatmap} />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <EventFeed events={events} timezone={tz} />
         <DeviceHealth
           device={device}

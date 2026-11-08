@@ -1,7 +1,15 @@
 import type { Metadata, Viewport } from 'next'
+import { Space_Grotesk } from 'next/font/google'
 import { cookies } from 'next/headers'
 import { parseTheme, THEME_COOKIE, themeAttr } from '@/lib/theme'
 import './globals.css'
+
+const fontHeading = Space_Grotesk({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-space-grotesk',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: 'Porta Inteligente',
@@ -19,7 +27,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value)
 
   return (
-    <html lang="pt-BR" data-theme={themeAttr(theme)}>
+    <html lang="pt-BR" data-theme={themeAttr(theme)} className={fontHeading.variable}>
       <body className="min-h-dvh">{children}</body>
     </html>
   )

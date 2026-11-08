@@ -6,7 +6,7 @@ export function Card({
   className = '',
 }: {
   title?: string
-  subtitle?: string
+  subtitle?: React.ReactNode
   action?: React.ReactNode
   children: React.ReactNode
   className?: string
@@ -19,7 +19,7 @@ export function Card({
             {title && <h2 className="text-sm font-semibold">{title}</h2>}
             {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
           </div>
-          {action}
+          {action && <div className="flex justify-center md:justify-end">{action}</div>}
         </header>
       )}
       {children}

@@ -23,7 +23,6 @@ export async function setMode(deviceId: string, mode: 'counter' | 'security'): P
     p_mode: parsed.data.mode,
   })
   if (error) {
-    console.error('[setMode]', error)
     return { ok: false, error: 'Não foi possível trocar o modo' }
   }
   return { ok: true }
@@ -37,7 +36,6 @@ export async function silenceAlarm(deviceId: string): Promise<ActionResult> {
   const supabase = await createClient()
   const { error } = await supabase.rpc('request_silence_alarm', { p_device: deviceId })
   if (error) {
-    console.error('[silenceAlarm]', error)
     return {
       ok: false,
       error: error.message.includes('no active alarm')

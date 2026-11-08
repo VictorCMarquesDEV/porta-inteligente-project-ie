@@ -93,10 +93,10 @@ function Row({
             className="aspect-square rounded-[3px] outline-none transition hover:ring-2 hover:ring-ink/40 focus-visible:ring-2 focus-visible:ring-accent"
             style={cellStyle(cell.avg_entries, max)}
             aria-label={`${WEEKDAYS_PT[weekday]} ${h}h: ${cell.avg_entries} entradas em média`}
-            onMouseEnter={() => onHover(cell)}
+            onPointerEnter={() => onHover(cell)}
+            onPointerLeave={(e) => e.pointerType === 'mouse' && onHover(null)}
+            onClick={() => onHover(cell)}
             onFocus={() => onHover(cell)}
-            onMouseLeave={() => onHover(null)}
-            onBlur={() => onHover(null)}
           />
         )
       })}

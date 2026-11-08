@@ -1,8 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import { Triangle } from 'lucide-react'
 import { Card, LegendItem } from '@/components/ui/card'
-import { formatTime } from '@/lib/time'
+import { formatTime, plural } from '@/lib/time'
 import type { Alarm, DeviceMode, ModeChange } from '@/lib/types'
 
 const DAY_MS = 86_400_000
@@ -27,6 +28,12 @@ export function ModeTimeline({
   alarms: Alarm[]
 }) {
   const [hover, setHover] = useState<string | null>(null)
+  const hoverProps = (label: string) => ({
+    onPointerEnter: () => setHover(label),
+    onPointerLeave: (e: React.PointerEvent) => e.pointerType === 'mouse' && setHover(null),
+    onClick: () => setHover(label),
+    onFocus: () => setHover(label),
+  })
   const start = Date.parse(dayStart)
   const nowClamped = Math.min(Math.max(now, start), start + DAY_MS)
 
@@ -49,13 +56,13 @@ export function ModeTimeline({
   return (
     <Card
       title="Linha do tempo de modos"
-      subtitle={`Hoje: ${openHours.toFixed(1).replace('.', ',')} h aberto ao público · ${alarms.length} alarme(s)`}
+      subtitle={`Hoje: ${openHours.toFixed(1).replace('.', ',')} h aberto ao público · ${plural(alarms.length, 'alarme', 'alarmes')}`}
       action={
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap justify-center gap-3">
           <LegendItem color={MODE_COLOR.counter} label="Aberto" />
           <LegendItem color={MODE_COLOR.security} label="Segurança" />
           <span className="inline-flex items-center gap-1.5 text-xs text-ink-2">
-            <span aria-hidden className="text-critical">▲</span> Alarme
+            <Triangle className="size-2.5 fill-critical text-critical" aria-hidden /> Alarme
           </span>
         </div>
       }
@@ -71,15 +78,12 @@ export function ModeTimeline({
             <button
               key={a.id}
               type="button"
-              className="absolute top-0 -translate-x-1/2 text-[11px] leading-none text-critical"
+              className="absolute top-0 -translate-x-1/2 leading-none text-critical"
               style={{ left: pct(t) }}
               aria-label={label}
-              onMouseEnter={() => setHover(label)}
-              onFocus={() => setHover(label)}
-              onMouseLeave={() => setHover(null)}
-              onBlur={() => setHover(null)}
+              {...hoverProps(label)}
             >
-              ▲
+              <Triangle className="size-2.5 fill-critical" aria-hidden />
             </button>
           )
         })}
@@ -95,10 +99,7 @@ export function ModeTimeline({
                 aria-label={label}
                 className="absolute inset-y-0 border-r-2 border-surface outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 style={{ left: pct(s.start), width: pctOf(s.end - s.start), backgroundColor: MODE_COLOR[s.mode] }}
-                onMouseEnter={() => setHover(label)}
-                onFocus={() => setHover(label)}
-                onMouseLeave={() => setHover(null)}
-                onBlur={() => setHover(null)}
+                {...hoverProps(label)}
               />
             )
           })}

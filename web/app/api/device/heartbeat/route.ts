@@ -45,7 +45,6 @@ export async function POST(request: Request) {
     p: parsed.data,
   })
   if (error) {
-    console.error('[heartbeat]', error)
     return NextResponse.json({ error: 'internal error' }, { status: 500 })
   }
 

@@ -36,25 +36,30 @@ function describe(e: DeviceEvent) {
 
 export function EventFeed({ events, timezone }: { events: DeviceEvent[]; timezone: string }) {
   return (
-    <Card title="Eventos ao vivo" subtitle="Últimos 30 eventos da placa">
+    <Card title="Eventos ao vivo" subtitle="Últimos 30 eventos da placa" className="lg:flex lg:flex-col">
       {events.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted">Nenhum evento ainda</p>
       ) : (
-        <ol className="max-h-80 divide-y divide-line overflow-y-auto pr-1" aria-live="polite">
-          {events.map((e) => {
-            const m = META[e.type]
-            const Icon = m.icon
-            return (
-              <li key={e.id} className="flex items-center gap-3 py-2 text-sm">
-                <Icon className="size-4 shrink-0" style={{ color: m.color }} aria-hidden />
-                <span className="flex-1">{describe(e)}</span>
-                <time className="tabular text-xs text-muted" dateTime={e.occurred_at}>
-                  {formatDateTime(e.occurred_at, timezone)}
-                </time>
-              </li>
-            )
-          })}
-        </ol>
+        <div className="relative lg:min-h-24 lg:flex-1">
+          <ol
+            className="max-h-80 divide-y divide-line overflow-y-auto pr-1 lg:absolute lg:inset-0 lg:max-h-none"
+            aria-live="polite"
+          >
+            {events.map((e) => {
+              const m = META[e.type]
+              const Icon = m.icon
+              return (
+                <li key={e.id} className="flex items-center gap-3 py-2 text-sm">
+                  <Icon className="size-4 shrink-0" style={{ color: m.color }} aria-hidden />
+                  <span className="flex-1">{describe(e)}</span>
+                  <time className="tabular text-xs text-muted" dateTime={e.occurred_at}>
+                    {formatDateTime(e.occurred_at, timezone)}
+                  </time>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
       )}
     </Card>
   )

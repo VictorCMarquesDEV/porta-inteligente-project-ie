@@ -30,21 +30,21 @@ export function zonedParts(date: Date, timeZone: string) {
   }
 }
 
+const pad2 = (n: number) => String(n).padStart(2, '0')
+
 export function formatTime(iso: string | Date, timeZone: string) {
-  return new Intl.DateTimeFormat('pt-BR', { timeZone, hour: '2-digit', minute: '2-digit' }).format(
-    typeof iso === 'string' ? new Date(iso) : iso,
-  )
+  const p = zonedParts(typeof iso === 'string' ? new Date(iso) : iso, timeZone)
+  return `${pad2(p.hour)}h${pad2(p.minute)}`
 }
 
 export function formatDateTime(iso: string | Date, timeZone: string) {
-  return new Intl.DateTimeFormat('pt-BR', {
-    timeZone,
-    day: '2-digit',
-    month: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  }).format(typeof iso === 'string' ? new Date(iso) : iso)
+  const date = typeof iso === 'string' ? new Date(iso) : iso
+  const p = zonedParts(date, timeZone)
+  return `${pad2(p.day)}/${pad2(p.month)} ${formatTime(date, timeZone)}`
+}
+
+export function plural(n: number, singular: string, pluralForm: string) {
+  return `${n.toLocaleString('pt-BR')} ${n === 1 ? singular : pluralForm}`
 }
 
 export function formatShortDate(isoDate: string) {

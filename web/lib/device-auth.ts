@@ -26,7 +26,6 @@ export async function authenticateDevice(
     .maybeSingle()
 
   if (error) {
-    console.error('[device-auth]', error)
     return { error: NextResponse.json({ error: 'internal error' }, { status: 500 }) }
   }
   if (!data) {

@@ -12,12 +12,21 @@ const META: Record<Theme, { label: string; icon: typeof Sun }> = {
 }
 
 /** Alterna sistema → claro → escuro e salva no cookie `theme`. */
-export function ThemeToggle({ initial }: { initial: Theme }) {
+export function ThemeToggle({
+  initial,
+  withLabel = false,
+  className = '',
+}: {
+  initial: Theme
+  withLabel?: boolean
+  className?: string
+}) {
   const [theme, setTheme] = useState<Theme>(initial)
   const { label, icon: Icon } = META[theme]
 
   function cycle() {
-    const next = NEXT[theme]
+    const current = (document.documentElement.dataset.theme as Theme | undefined) ?? 'system'
+    const next = NEXT[current]
     setTheme(next)
 
     const attr = themeAttr(next)
@@ -33,10 +42,10 @@ export function ThemeToggle({ initial }: { initial: Theme }) {
       onClick={cycle}
       title={`Tema: ${label} (clique para trocar)`}
       aria-label={`Tema: ${label}. Clique para trocar`}
-      className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm md:px-2.5 text-ink-2 transition hover:bg-surface-2 hover:text-ink"
+      className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 text-sm text-ink-2 transition hover:bg-surface-2 hover:text-ink ${className || 'py-1.5'}`}
     >
       <Icon className="size-4" aria-hidden />
-      <span className="hidden md:inline">{label}</span>
+      <span className={withLabel ? '' : 'hidden md:inline'}>{label}</span>
     </button>
   )
 }

@@ -52,7 +52,6 @@ export async function saveSchedule(input: ScheduleInput): Promise<ActionResult> 
     p_intervals: parsed.data.intervals,
   })
   if (error) {
-    console.error('[saveSchedule]', error)
     return { ok: false, error: 'Não foi possível salvar a agenda' }
   }
 
