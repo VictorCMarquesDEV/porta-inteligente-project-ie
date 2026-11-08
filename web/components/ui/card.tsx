@@ -12,9 +12,9 @@ export function Card({
   className?: string
 }) {
   return (
-    <section className={`rounded-2xl border border-line bg-surface p-4 sm:p-5 ${className}`}>
+    <section className={`min-w-0 rounded-2xl border border-line bg-surface p-4 md:p-5 ${className}`}>
       {(title || action) && (
-        <header className="mb-4 flex items-start justify-between gap-3">
+        <header className="mb-4 flex flex-col gap-2 md:flex-row md:items-start md:justify-between md:gap-3">
           <div>
             {title && <h2 className="text-sm font-semibold">{title}</h2>}
             {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}

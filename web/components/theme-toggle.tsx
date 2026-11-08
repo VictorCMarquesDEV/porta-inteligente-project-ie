@@ -33,10 +33,10 @@ export function ThemeToggle({ initial }: { initial: Theme }) {
       onClick={cycle}
       title={`Tema: ${label} (clique para trocar)`}
       aria-label={`Tema: ${label}. Clique para trocar`}
-      className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-ink-2 transition hover:bg-surface-2 hover:text-ink"
+      className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm md:px-2.5 text-ink-2 transition hover:bg-surface-2 hover:text-ink"
     >
       <Icon className="size-4" aria-hidden />
-      <span className="hidden sm:inline">{label}</span>
+      <span className="hidden md:inline">{label}</span>
     </button>
   )
 }

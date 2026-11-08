@@ -38,7 +38,7 @@ export function AlarmBanner({
   return (
     <div
       role="alert"
-      className="flex flex-col gap-3 rounded-2xl border border-critical/40 bg-critical/10 p-4 sm:flex-row sm:items-center"
+      className="flex flex-col gap-3 rounded-2xl border border-critical/40 bg-critical/10 p-4 md:flex-row md:items-center"
     >
       <div className="flex items-center gap-3">
         <span className="alarm-pulse flex size-10 shrink-0 items-center justify-center rounded-full bg-critical text-white">
@@ -52,7 +52,7 @@ export function AlarmBanner({
           </p>
         </div>
       </div>
-      <div className="flex flex-col gap-1 sm:ml-auto sm:items-end">
+      <div className="flex flex-col gap-1 md:ml-auto md:items-end">
         <button
           type="button"
           onClick={silence}

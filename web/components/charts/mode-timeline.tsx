@@ -110,8 +110,13 @@ export function ModeTimeline({
           ))}
         </div>
       </div>
-      <p className="mt-2 h-4 text-xs text-ink-2" aria-live="polite">
-        {hover ?? 'Passe o mouse sobre a faixa para ver os horários'}
+      <p className="mt-2 min-h-4 text-xs text-ink-2" aria-live="polite">
+        {hover ?? (
+          <>
+            <span className="md:hidden">Toque na faixa para ver os horários</span>
+            <span className="hidden md:inline">Passe o mouse sobre a faixa para ver os horários</span>
+          </>
+        )}
       </p>
     </Card>
   )

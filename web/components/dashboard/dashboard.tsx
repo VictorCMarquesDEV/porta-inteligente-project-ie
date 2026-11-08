@@ -208,16 +208,17 @@ export function Dashboard({ initial }: { initial: DashboardData }) {
   const doorOpen = device.door_state === 'open'
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3 md:gap-4">
       <AlarmBanner
         key={openAlarm?.id ?? (device.alarm_active ? 'active' : 'none')}
         deviceId={device.id} active={device.alarm_active} openAlarm={openAlarm} timezone={tz} />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <ModeSwitch device={device} schedule={schedule} online={online} timezone={tz} />
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
           <StatTile
             hero
+            className="col-span-2 md:col-span-1"
             label="Ocupação atual"
             icon={Users}
             value={derived.currentOccupancy.toLocaleString('pt-BR')}
@@ -242,6 +243,7 @@ export function Dashboard({ initial }: { initial: DashboardData }) {
             value={alarmsToday}
           />
           <StatTile
+            className="col-span-2 md:col-span-1"
             label="Permanência média"
             icon={Timer}
             value={derived.dwellMin != null ? `≈ ${Math.round(derived.dwellMin)} min` : '—'}
@@ -259,17 +261,17 @@ export function Dashboard({ initial }: { initial: DashboardData }) {
         alarms={alarms}
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <HourlyFlowChart data={derived.hourly} />
         <OccupancyChart data={derived.occupancy} peak={derived.peak} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <DailyTotalsChart data={daily} />
         <WeeklyHeatmap data={initial.heatmap} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <EventFeed events={events} timezone={tz} />
         <DeviceHealth
           device={device}

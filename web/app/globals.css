@@ -122,7 +122,6 @@ body {
 .tabular {
   font-variant-numeric: tabular-nums;
 }
-
 /* Recharts: foco e texto seguem os tokens */
 .recharts-wrapper:focus,
 .recharts-surface:focus {

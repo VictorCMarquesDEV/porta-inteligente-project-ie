@@ -23,7 +23,7 @@ export function OccupancyChart({ data, peak }: { data: OccupancyRow[]; peak: { v
       title="Ocupação ao longo do dia"
       subtitle={peak && peak.value > 0 ? `Pico de ${peak.value} pessoas às ${peak.label}` : 'Pessoas no local a cada 15 min'}
     >
-      <div className="h-60" role="img" aria-label="Gráfico de área da ocupação ao longo do dia">
+      <div className="h-52 md:h-60" role="img" aria-label="Gráfico de área da ocupação ao longo do dia">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
             <CartesianGrid vertical={false} stroke="var(--grid)" />
@@ -32,7 +32,8 @@ export function OccupancyChart({ data, peak }: { data: OccupancyRow[]; peak: { v
               tick={axisTick}
               tickLine={false}
               axisLine={{ stroke: 'var(--axis)' }}
-              interval={11}
+              interval="preserveStartEnd"
+              minTickGap={32}
             />
             <YAxis tick={axisTick} tickLine={false} axisLine={false} allowDecimals={false} />
             <Tooltip content={<OccTooltip />} cursor={{ stroke: 'var(--axis)', strokeWidth: 1 }} />

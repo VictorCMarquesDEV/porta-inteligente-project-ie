@@ -88,7 +88,7 @@ export function ScheduleForm({
   return (
     <div className="flex flex-col gap-4">
       {/* Liga/desliga */}
-      <section className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-4 sm:p-5">
+      <section className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-4 md:p-5">
         <div>
           <h2 className="text-sm font-semibold">Troca automática de modo</h2>
           <p className="mt-0.5 text-xs text-muted">
@@ -117,7 +117,7 @@ export function ScheduleForm({
 
       {/* Intervalos */}
       <section
-        className={`rounded-2xl border border-line bg-surface p-4 transition sm:p-5 ${enabled ? '' : 'opacity-60'}`}
+        className={`rounded-2xl border border-line bg-surface p-4 transition md:p-5 ${enabled ? '' : 'opacity-60'}`}
       >
         <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -141,7 +141,7 @@ export function ScheduleForm({
               .filter((i) => i.weekday === d)
               .sort((a, b) => a.start_time.localeCompare(b.start_time))
             return (
-              <li key={d} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start">
+              <li key={d} className="flex flex-col gap-2 py-3 md:flex-row md:items-start">
                 <span className="w-24 shrink-0 pt-1.5 text-sm font-medium">{WEEKDAYS_PT[d]}</span>
                 <div className="flex flex-1 flex-col gap-2">
                   {day.length === 0 && <span className="pt-1.5 text-sm text-muted">Fechado o dia todo</span>}

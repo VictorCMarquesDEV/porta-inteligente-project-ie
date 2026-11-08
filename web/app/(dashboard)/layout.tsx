@@ -16,12 +16,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-20 border-b border-line bg-page/85 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-4 px-4">
+        <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-2 px-4 md:gap-4">
           <div className="flex items-center gap-2 font-semibold">
             <span className="flex size-7 items-center justify-center rounded-lg bg-accent text-white">
               <DoorClosed className="size-4" aria-hidden />
             </span>
-            <span className="hidden sm:inline">Porta Inteligente</span>
+            <span className="hidden md:inline">Porta Inteligente</span>
           </div>
           <NavLinks />
           <div className="ml-auto flex items-center gap-1">
@@ -29,7 +29,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             <form action={logout}>
               <button
                 type="submit"
-                className="rounded-lg px-3 py-1.5 text-sm text-ink-2 transition hover:bg-surface-2 hover:text-ink"
+                className="rounded-lg px-2 py-1.5 text-sm text-ink-2 transition hover:bg-surface-2 hover:text-ink md:px-3"
                 title={user.email ?? undefined}
               >
                 Sair

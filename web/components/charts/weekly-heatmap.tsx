@@ -56,10 +56,15 @@ export function WeeklyHeatmap({ data }: { data: HeatCell[] }) {
           </div>
         </div>
       </div>
-      <p className="mt-3 h-4 text-xs text-ink-2" aria-live="polite">
+      <p className="mt-3 min-h-4 text-xs text-ink-2" aria-live="polite">
         {hover
           ? `${WEEKDAYS_PT[hover.weekday]}, ${hover.hour}h–${hover.hour + 1}h: ${hover.avg_entries.toLocaleString('pt-BR')} entradas em média`
-          : 'Passe o mouse sobre uma célula para ver o valor'}
+          : (
+            <>
+              <span className="md:hidden">Toque numa célula para ver o valor · arraste para o lado</span>
+              <span className="hidden md:inline">Passe o mouse sobre uma célula para ver o valor</span>
+            </>
+          )}
       </p>
     </Card>
   )

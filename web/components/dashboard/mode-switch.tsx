@@ -48,8 +48,8 @@ export function ModeSwitch({
   }
 
   return (
-    <section className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-      <div className="mb-3 flex items-center justify-between gap-3">
+    <section className="rounded-2xl border border-line bg-surface p-4 md:p-5">
+      <div className="mb-3 flex flex-col items-start gap-1 md:flex-row md:items-center md:justify-between md:gap-3">
         <h2 className="text-sm font-semibold">Modo de atuação</h2>
         <StatusLine applying={applying} online={online} pending={pending} />
       </div>
@@ -69,7 +69,7 @@ export function ModeSwitch({
                 selected ? 'bg-surface shadow-sm ring-1 ring-line' : 'text-ink-2 hover:bg-surface/60'
               }`}
             >
-              <span className="flex items-center gap-2 text-sm font-medium text-ink">
+              <span className="flex items-center gap-2 text-[13px] leading-tight font-medium text-ink md:text-sm">
                 <Icon
                   className="size-4"
                   aria-hidden
@@ -77,7 +77,7 @@ export function ModeSwitch({
                 />
                 {label}
               </span>
-              <span className="text-xs text-muted">{hint}</span>
+              <span className="hidden text-xs text-muted md:block">{hint}</span>
             </button>
           )
         })}

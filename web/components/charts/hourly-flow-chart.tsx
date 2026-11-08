@@ -32,7 +32,7 @@ export function HourlyFlowChart({ data }: { data: HourlyRow[] }) {
         </div>
       }
     >
-      <div className="h-60" role="img" aria-label="Gráfico de barras de entradas e saídas por hora">
+      <div className="h-52 md:h-60" role="img" aria-label="Gráfico de barras de entradas e saídas por hora">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} barGap={2} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
             <CartesianGrid vertical={false} stroke="var(--grid)" />
@@ -41,7 +41,8 @@ export function HourlyFlowChart({ data }: { data: HourlyRow[] }) {
               tick={axisTick}
               tickLine={false}
               axisLine={{ stroke: 'var(--axis)' }}
-              interval={2}
+              interval="preserveStartEnd"
+              minTickGap={24}
             />
             <YAxis tick={axisTick} tickLine={false} axisLine={false} allowDecimals={false} />
             <Tooltip content={<HourTooltip />} cursor={{ fill: 'var(--surface-2)' }} />

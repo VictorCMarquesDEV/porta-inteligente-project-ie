@@ -33,7 +33,7 @@ export function DailyTotalsChart({ data }: { data: DailyTotal[] }) {
       title="Visitantes por dia"
       subtitle={avg > 0 ? `Últimos 30 dias · média de ${Math.round(avg)} por dia com movimento` : 'Últimos 30 dias'}
     >
-      <div className="h-60" role="img" aria-label="Gráfico de barras de visitantes por dia nos últimos 30 dias">
+      <div className="h-52 md:h-60" role="img" aria-label="Gráfico de barras de visitantes por dia nos últimos 30 dias">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={rows} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
             <CartesianGrid vertical={false} stroke="var(--grid)" />
@@ -42,7 +42,8 @@ export function DailyTotalsChart({ data }: { data: DailyTotal[] }) {
               tick={axisTick}
               tickLine={false}
               axisLine={{ stroke: 'var(--axis)' }}
-              interval={4}
+              interval="preserveStartEnd"
+              minTickGap={24}
             />
             <YAxis tick={axisTick} tickLine={false} axisLine={false} allowDecimals={false} />
             <Tooltip content={<DayTooltip />} cursor={{ fill: 'var(--surface-2)' }} />
