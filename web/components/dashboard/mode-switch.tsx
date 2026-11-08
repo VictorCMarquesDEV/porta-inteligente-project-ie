@@ -66,7 +66,7 @@ export function ModeSwitch({
                 aria-checked={selected}
                 disabled={pending}
                 onClick={() => choose(mode)}
-                className={`flex flex-col items-start justify-center gap-1 rounded-lg px-3 py-2.5 text-left transition disabled:cursor-wait md:justify-start ${selected ? 'bg-surface shadow-sm ring-1 ring-line' : 'text-ink-2 hover:bg-surface/60'
+                className={`flex flex-col items-start justify-center gap-1 rounded-lg px-3 py-2.5 text-left transition disabled:cursor-wait${selected ? 'bg-surface shadow-sm ring-1 ring-line' : 'text-ink-2 hover:bg-surface/60'
                   }`}
               >
                 <span className="flex items-center gap-2 text-[13px] leading-tight font-medium text-ink md:text-sm">
