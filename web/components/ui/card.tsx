@@ -33,7 +33,7 @@ export function LegendItem({ color, label, shape = 'square' }: { color: string; 
       <span
         aria-hidden
         className={shape === 'line' ? 'h-0.5 w-3 rounded-full' : 'size-2.5 rounded-[3px]'}
-        style={{ background: color }}
+        style={{ backgroundColor: color }}
       />
       {label}
     </span>

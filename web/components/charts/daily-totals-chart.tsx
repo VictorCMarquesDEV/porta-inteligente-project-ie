@@ -51,7 +51,7 @@ export function DailyTotalsChart({ data }: { data: DailyTotal[] }) {
                 y={avg}
                 stroke="var(--text-muted)"
                 strokeWidth={1}
-                label={{ value: 'média', position: 'insideTopRight', fill: 'var(--text-muted)', fontSize: 11 }}
+                label={{ value: 'Média', position: 'insideTopRight', fill: 'var(--text-muted)', fontSize: 11 }}
               />
             )}
             <Bar dataKey="entries" fill="var(--series-entry)" radius={[4, 4, 0, 0]} maxBarSize={16} />

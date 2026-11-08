@@ -98,6 +98,7 @@ export async function getDashboardData(): Promise<DashboardData | null> {
     modeAtDayStart,
     alarms: (alarms.data ?? []) as Alarm[],
     recentEvents: (events.data ?? []) as DeviceEvent[],
+    generatedAt: Date.now(),
   }
 }
 

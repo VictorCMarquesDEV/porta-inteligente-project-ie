@@ -1,6 +1,6 @@
 # API da placa (ESP32 ↔ servidor)
 
-Base: `https://<seu-projeto>.vercel.app`
+Base: `https://porta-inteligente.vercel.app`
 Autenticação: header `Authorization: Bearer <device_token>` (64 caracteres hex, gerado por `supabase/scripts/create_device.sql`).
 Conteúdo: `Content-Type: application/json`.
 
@@ -109,7 +109,7 @@ Enviado quando há eventos na fila (a cada `CONFIG_PORTA_EVENT_FLUSH_INTERVAL_MS
 
 ```bash
 TOKEN=<device_token>
-URL=https://<seu-projeto>.vercel.app
+URL=https://porta-inteligente.vercel.app
 
 curl -s -X POST "$URL/api/device/heartbeat" \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \

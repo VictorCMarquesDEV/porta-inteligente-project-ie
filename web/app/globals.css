@@ -17,10 +17,14 @@
   --border: rgba(11, 11, 11, 0.1);
 
   /* séries */
-  --series-entry: #2a78d6; /* entradas */
-  --series-exit: #eb6834; /* saídas */
-  --mode-counter: #1baf7a; /* aberto ao público */
-  --mode-security: #6250d6; /* segurança */
+  --series-entry: #2a78d6;
+  /* entradas */
+  --series-exit: #eb6834;
+  /* saídas */
+  --mode-counter: #1baf7a;
+  /* aberto ao público */
+  --mode-security: #6250d6;
+  /* segurança */
 
   /* status (reservados) */
   --status-good: #0ca30c;
@@ -98,6 +102,18 @@ body {
   color: var(--text-primary);
 }
 
+@layer base {
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
 body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -114,17 +130,21 @@ body {
 }
 
 @keyframes alarm-pulse {
+
   0%,
   100% {
     opacity: 1;
   }
+
   50% {
     opacity: 0.55;
   }
 }
+
 .alarm-pulse {
   animation: alarm-pulse 1.2s ease-in-out infinite;
 }
+
 @media (prefers-reduced-motion: reduce) {
   .alarm-pulse {
     animation: none;

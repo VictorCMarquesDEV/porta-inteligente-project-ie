@@ -41,7 +41,8 @@ export function ModeTimeline({
   }
   segments.push(current)
 
-  const pct = (t: number) => `${((t - start) / DAY_MS) * 100}%`
+  const pctOf = (ms: number) => `${Math.round((ms / DAY_MS) * 1e6) / 1e4}%`
+  const pct = (t: number) => pctOf(t - start)
   const counterMs = segments.filter((s) => s.mode === 'counter').reduce((a, s) => a + (s.end - s.start), 0)
   const openHours = counterMs / 3_600_000
 
@@ -64,9 +65,8 @@ export function ModeTimeline({
         {alarms.map((a) => {
           const t = Date.parse(a.started_at)
           if (t < start || t > start + DAY_MS) return null
-          const label = `Alarme às ${formatTime(a.started_at, timezone)}${
-            a.end_reason === 'silenced' ? ' (silenciado)' : a.end_reason === 'disarmed' ? ' (desarmado)' : ' (ativo)'
-          }`
+          const label = `Alarme às ${formatTime(a.started_at, timezone)}${a.end_reason === 'silenced' ? ' (silenciado)' : a.end_reason === 'disarmed' ? ' (desarmado)' : ' (ativo)'
+            }`
           return (
             <button
               key={a.id}
@@ -86,16 +86,15 @@ export function ModeTimeline({
 
         <div className="relative h-7 overflow-hidden rounded-md bg-surface-2">
           {segments.map((s, i) => {
-            const label = `${MODE_LABEL[s.mode]}: ${formatTime(new Date(s.start), timezone)} – ${
-              s.end >= nowClamped && now < start + DAY_MS ? 'agora' : formatTime(new Date(s.end), timezone)
-            }${s.source === 'schedule' ? ' (agenda)' : s.source === 'manual' ? ' (manual)' : ''}`
+            const label = `${MODE_LABEL[s.mode]}: ${formatTime(new Date(s.start), timezone)} – ${s.end >= nowClamped && now < start + DAY_MS ? 'agora' : formatTime(new Date(s.end), timezone)
+              }${s.source === 'schedule' ? ' (agenda)' : s.source === 'manual' ? ' (manual)' : ''}`
             return (
               <button
                 key={i}
                 type="button"
                 aria-label={label}
                 className="absolute inset-y-0 border-r-2 border-surface outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                style={{ left: pct(s.start), width: pct(start + (s.end - s.start)), background: MODE_COLOR[s.mode] }}
+                style={{ left: pct(s.start), width: pctOf(s.end - s.start), backgroundColor: MODE_COLOR[s.mode] }}
                 onMouseEnter={() => setHover(label)}
                 onFocus={() => setHover(label)}
                 onMouseLeave={() => setHover(null)}

@@ -11,7 +11,7 @@ menu "Porta Inteligente"
 
         config PORTA_SERVER_URL
             string "URL do servidor (HTTPS, sem barra no final)"
-            default "https://seu-projeto.vercel.app"
+            default "https://porta-inteligente.vercel.app"
             help
                 Base das rotas /api/device/heartbeat e /api/device/events.
 

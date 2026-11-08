@@ -10,7 +10,7 @@ export function TooltipBox({ title, rows }: { title: string; rows: TooltipRow[] 
       {rows.map((r) => (
         <p key={r.label} className="flex items-center justify-between gap-4 text-ink-2">
           <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden className="size-2 rounded-[2px]" style={{ background: r.color }} />
+            <span aria-hidden className="size-2 rounded-[2px]" style={{ backgroundColor: r.color }} />
             {r.label}
           </span>
           <span className="tabular font-medium text-ink">{r.value}</span>

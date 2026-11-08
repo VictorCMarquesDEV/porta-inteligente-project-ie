@@ -42,7 +42,7 @@ export function Dashboard({ initial }: { initial: DashboardData }) {
   const [modeChanges, setModeChanges] = useState<ModeChange[]>(initial.modeChanges)
   const [alarms, setAlarms] = useState<Alarm[]>(initial.alarms)
   const [events, setEvents] = useState<DeviceEvent[]>(initial.recentEvents)
-  const [now, setNow] = useState(() => Date.now())
+  const [now, setNow] = useState(initial.generatedAt)
 
   // Quando o servidor manda dados novos (router.refresh), substitui o estado local.
   // (padrão "ajustar estado quando a prop muda", sem useEffect)
@@ -61,16 +61,19 @@ export function Dashboard({ initial }: { initial: DashboardData }) {
   // ---------------- relógio: online/offline e virada do dia ----------------
   const dayKeyRef = useRef(zonedParts(new Date(), tz).dateKey)
   useEffect(() => {
-    const id = setInterval(() => {
+    const tick = () => {
       setNow(Date.now())
       const key = zonedParts(new Date(), tz).dateKey
       if (key !== dayKeyRef.current) {
         dayKeyRef.current = key
         router.refresh() // novo dia: zera contadores do dia
       }
-    }, 5_000)
+    }
+    const first = setTimeout(tick, 0)
+    const id = setInterval(tick, 5_000)
     const full = setInterval(() => router.refresh(), FULL_REFRESH_MS)
     return () => {
+      clearTimeout(first)
       clearInterval(id)
       clearInterval(full)
     }
@@ -218,7 +221,7 @@ export function Dashboard({ initial }: { initial: DashboardData }) {
             label="Ocupação atual"
             icon={Users}
             value={derived.currentOccupancy.toLocaleString('pt-BR')}
-            detail={derived.peak && derived.peak.value > 0 ? `pico: ${derived.peak.value}` : 'pessoas no local'}
+            detail={derived.peak && derived.peak.value > 0 ? `Pico: ${derived.peak.value}` : 'Pessoas no local'}
           />
           <StatTile
             label="Entradas hoje"
@@ -242,7 +245,7 @@ export function Dashboard({ initial }: { initial: DashboardData }) {
             label="Permanência média"
             icon={Timer}
             value={derived.dwellMin != null ? `≈ ${Math.round(derived.dwellMin)} min` : '—'}
-            detail="estimativa (Lei de Little)"
+            detail="Estimativa (Lei de Little)"
           />
         </div>
       </div>

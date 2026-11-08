@@ -61,7 +61,7 @@ porta-inteligente/
 ├── supabase/
 │   ├── migrations/                   # schema versionado (aplicar em ordem)
 │   ├── scripts/create_device.sql     # cadastra a placa e gera o token
-│   └── scripts/simulate_data.sql     # dados falsos para testar gráficos
+│   └── scripts/simulate_data.sql     # limpa tudo e gera 30 dias de dados de teste
 └── docs/
     └── api.md                        # contrato detalhado da API da placa
 ```
@@ -231,11 +231,15 @@ Com os drivers simulados: pessoas "entram e saem" sozinhas a cada 5–20 s. **Se
 
 ### 8.3 Testar sem a placa
 
-Rode `supabase/scripts/simulate_data.sql` no SQL Editor para gerar 30 dias de entradas e saídas falsas. Para limpar:
+Rode `supabase/scripts/simulate_data.sql` no SQL Editor. Ele **apaga** eventos, trocas de modo, alarmes, comandos e agenda (a placa e o token são **mantidos**) e gera 30 dias completos:
 
-```sql
-delete from public.events where payload->>'simulated' = 'true';
-```
+- agenda ativa (seg–sex 08–12 e 14–18 · sáb 08–12 · dom 09–13);
+- entradas e saídas com picos às 9–10h e 15–16h; porta abrindo e fechando;
+- trocas de modo da agenda e manuais (aberturas antecipadas);
+- alarmes noturnos silenciados (com comando confirmado) e desarmados, e pelo menos 1 alarme hoje;
+- reboots da placa e estado atual coerente com a agenda.
+
+Pode rodar quantas vezes quiser: cada execução recomeça do zero. Os eventos gerados levam `"seed": true` no `payload`.
 
 ---
 
@@ -266,8 +270,8 @@ delete from public.events where payload->>'simulated' = 'true';
    - **Email** provider → ligado (e-mail + senha).
 8. **Authentication → Users → Add user → Create new user**: e-mail e senha do único usuário, com **Auto Confirm User** marcado.
 9. **Authentication → URL Configuration**:
-   - **Site URL**: `https://<seu-projeto>.vercel.app`
-   - **Redirect URLs**: `http://localhost:3000/**` e `https://<seu-projeto>.vercel.app/**`
+   - **Site URL**: `https://porta-inteligente.vercel.app`
+   - **Redirect URLs**: `http://localhost:3000/**` e `https://porta-inteligente.vercel.app/**`
 
 ### 9.6 Chaves
 10. **Project Settings → API Keys**:

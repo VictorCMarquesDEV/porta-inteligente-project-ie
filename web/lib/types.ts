@@ -111,4 +111,5 @@ export interface DashboardData {
   modeAtDayStart: DeviceMode
   alarms: Alarm[]
   recentEvents: DeviceEvent[]
+  generatedAt: number
 }

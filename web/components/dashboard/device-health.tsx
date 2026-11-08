@@ -26,12 +26,12 @@ export function DeviceHealth({
         <span
           aria-hidden
           className="size-2 rounded-full"
-          style={{ background: online ? 'var(--status-good)' : 'var(--status-critical)' }}
+          style={{ backgroundColor: online ? 'var(--status-good)' : 'var(--status-critical)' }}
         />
         {online ? 'Online' : 'Offline'}
       </span>,
     ],
-    ['Último contato', device.last_seen_at ? formatDateTime(device.last_seen_at, timezone) : 'nunca'],
+    ['Último contato', device.last_seen_at ? formatDateTime(device.last_seen_at, timezone) : 'Nunca'],
     ['Sinal Wi-Fi', signalLabel(device.rssi)],
     ['Ligada há', device.uptime_s != null && online ? formatDuration(device.uptime_s) : '—'],
     ['Firmware', device.firmware_version ?? '—'],

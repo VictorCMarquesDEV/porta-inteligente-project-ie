@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from 'next'
+import { cookies } from 'next/headers'
+import { parseTheme, THEME_COOKIE, themeAttr } from '@/lib/theme'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -13,9 +15,11 @@ export const viewport: Viewport = {
   ],
 }
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value)
+
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" data-theme={themeAttr(theme)}>
       <body className="min-h-dvh">{children}</body>
     </html>
   )

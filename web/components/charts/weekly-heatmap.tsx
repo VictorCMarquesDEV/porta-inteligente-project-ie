@@ -11,10 +11,10 @@ const HOURS = Array.from({ length: 24 }, (_, h) => h)
 
 /** Sequencial de um matiz: opacidade do azul sobre a superfície (claro→escuro / escuro→claro). */
 function cellStyle(value: number, max: number): React.CSSProperties {
-  if (value <= 0 || max <= 0) return { background: 'var(--surface-2)' }
+  if (value <= 0 || max <= 0) return { backgroundColor: 'var(--surface-2)' }
   const t = value / max
   return {
-    background: `color-mix(in oklab, var(--series-entry) ${Math.round(15 + t * 85)}%, var(--surface))`,
+    backgroundColor: `color-mix(in oklab, var(--series-entry) ${Math.round(15 + t * 85)}%, var(--surface))`,
   }
 }
 
@@ -29,15 +29,15 @@ export function WeeklyHeatmap({ data }: { data: HeatCell[] }) {
       subtitle="Média de entradas por dia da semana e hora (últimas 4 semanas)"
       action={
         <div className="flex items-center gap-1.5 text-xs text-muted" aria-hidden>
-          <span>menos</span>
+          <span>Menos</span>
           {[0.15, 0.4, 0.65, 1].map((t) => (
             <span
               key={t}
               className="size-3 rounded-[3px]"
-              style={{ background: `color-mix(in oklab, var(--series-entry) ${t * 100}%, var(--surface))` }}
+              style={{ backgroundColor: `color-mix(in oklab, var(--series-entry) ${t * 100}%, var(--surface))` }}
             />
           ))}
-          <span>mais</span>
+          <span>Mais</span>
         </div>
       }
     >
