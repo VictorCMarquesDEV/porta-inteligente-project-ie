@@ -1,0 +1,25 @@
+# Segredos
+.env*
+!.env.example
+
+# Node / Next (web/)
+node_modules/
+.next/
+.vercel/
+*.tsbuildinfo
+package-lock.json
+
+# ESP-IDF (firmware/)
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/managed_components/
+firmware/dependencies.lock
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/
+
+# SO / editores
+.DS_Store
+Thumbs.db

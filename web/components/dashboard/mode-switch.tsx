@@ -1,0 +1,121 @@
+'use client'
+
+import { useState, useTransition } from 'react'
+import { CalendarClock, Check, Loader2, ShieldCheck, Users } from 'lucide-react'
+import { setMode } from '@/app/actions/device'
+import { formatTime } from '@/lib/time'
+import type { Device, DeviceMode, ScheduleSettings } from '@/lib/types'
+
+const OPTIONS: { mode: DeviceMode; label: string; hint: string; icon: typeof Users }[] = [
+  { mode: 'counter', label: 'Aberto ao público', hint: 'Conta entradas e saídas', icon: Users },
+  { mode: 'security', label: 'Segurança', hint: 'Porta aberta dispara o alarme', icon: ShieldCheck },
+]
+
+export function ModeSwitch({
+  device,
+  schedule,
+  online,
+  timezone,
+}: {
+  device: Device
+  schedule: ScheduleSettings | null
+  online: boolean
+  timezone: string
+}) {
+  const [pending, startTransition] = useTransition()
+  const [error, setError] = useState<string | null>(null)
+  const applying = device.reported_mode !== device.desired_mode
+
+  function choose(mode: DeviceMode) {
+    if (mode === device.desired_mode || pending) return
+    setError(null)
+    startTransition(async () => {
+      const res = await setMode(device.id, mode)
+      if (!res.ok) setError(res.error)
+    })
+  }
+
+  let scheduleText: string | null = null
+  if (schedule?.enabled) {
+    if (schedule.override_until) {
+      scheduleText =
+        schedule.override_until === 'infinity'
+          ? 'Troca manual ativa até você mudar de novo'
+          : `Troca manual ativa até ${formatTime(schedule.override_until, timezone)}; depois a agenda volta a mandar`
+    } else {
+      scheduleText = 'Agenda automática ativa'
+    }
+  }
+
+  return (
+    <section className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="text-sm font-semibold">Modo de atuação</h2>
+        <StatusLine applying={applying} online={online} pending={pending} />
+      </div>
+
+      <div role="radiogroup" aria-label="Modo de atuação" className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
+        {OPTIONS.map(({ mode, label, hint, icon: Icon }) => {
+          const selected = device.desired_mode === mode
+          return (
+            <button
+              key={mode}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              disabled={pending}
+              onClick={() => choose(mode)}
+              className={`flex flex-col items-start gap-1 rounded-lg px-3 py-2.5 text-left transition disabled:cursor-wait ${
+                selected ? 'bg-surface shadow-sm ring-1 ring-line' : 'text-ink-2 hover:bg-surface/60'
+              }`}
+            >
+              <span className="flex items-center gap-2 text-sm font-medium text-ink">
+                <Icon
+                  className="size-4"
+                  aria-hidden
+                  style={{ color: selected ? (mode === 'counter' ? 'var(--mode-counter)' : 'var(--mode-security)') : undefined }}
+                />
+                {label}
+              </span>
+              <span className="text-xs text-muted">{hint}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      {scheduleText && (
+        <p className="mt-3 flex items-center gap-1.5 text-xs text-ink-2">
+          <CalendarClock className="size-3.5" aria-hidden /> {scheduleText}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="mt-3 text-xs text-critical">
+          {error}
+        </p>
+      )}
+    </section>
+  )
+}
+
+function StatusLine({ applying, online, pending }: { applying: boolean; online: boolean; pending: boolean }) {
+  if (pending) {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-xs text-ink-2">
+        <Loader2 className="size-3.5 animate-spin" aria-hidden /> Enviando…
+      </span>
+    )
+  }
+  if (applying) {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-xs text-ink-2">
+        <Loader2 className="size-3.5 animate-spin" aria-hidden />
+        {online ? 'Aplicando na placa…' : 'Aguardando a placa ficar online'}
+      </span>
+    )
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs text-good-ink">
+      <Check className="size-3.5" aria-hidden /> Confirmado pela placa
+    </span>
+  )
+}

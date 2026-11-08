@@ -1,0 +1,17 @@
+# Valores padrão versionados. Segredos (Wi-Fi, token) ficam no sdkconfig,
+# que é gerado pelo menuconfig e está no .gitignore.
+
+# App com Wi-Fi + TLS passa de 1 MB: usa a partição de app maior
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+
+# HTTPS: valida o certificado do servidor com o bundle de CAs do ESP-IDF
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_FULL=y
+CONFIG_ESP_TLS_USING_MBEDTLS=y
+
+# Pilha maior para a tarefa principal (TLS + JSON)
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=6144
+
+# Log
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y

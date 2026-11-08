@@ -1,0 +1,132 @@
+@import 'tailwindcss';
+
+/* -------------------------------------------------------------------------
+ * Tokens de cor (claro / escuro). Paleta dos gráficos validada para
+ * daltonismo e contraste — não troque cores sem revalidar.
+ * ------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --surface-2: #f0efec;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #898781;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --border: rgba(11, 11, 11, 0.1);
+
+  /* séries */
+  --series-entry: #2a78d6; /* entradas */
+  --series-exit: #eb6834; /* saídas */
+  --mode-counter: #1baf7a; /* aberto ao público */
+  --mode-security: #6250d6; /* segurança */
+
+  /* status (reservados) */
+  --status-good: #0ca30c;
+  --status-warning: #fab219;
+  --status-critical: #d03b3b;
+  --text-good: #006300;
+
+  --accent: #2a78d6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme='light'])) {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --surface-2: #262624;
+    --text-primary: #f0efec;
+    --text-secondary: #c3c2b7;
+    --text-muted: #898781;
+    --grid: #2c2c2a;
+    --axis: #383835;
+    --border: rgba(255, 255, 255, 0.1);
+    --series-entry: #3987e5;
+    --series-exit: #d95926;
+    --mode-counter: #199e70;
+    --mode-security: #9085e9;
+    --text-good: #0ca30c;
+    --accent: #3987e5;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0d0d0d;
+  --surface: #1a1a19;
+  --surface-2: #262624;
+  --text-primary: #f0efec;
+  --text-secondary: #c3c2b7;
+  --text-muted: #898781;
+  --grid: #2c2c2a;
+  --axis: #383835;
+  --border: rgba(255, 255, 255, 0.1);
+  --series-entry: #3987e5;
+  --series-exit: #d95926;
+  --mode-counter: #199e70;
+  --mode-security: #9085e9;
+  --text-good: #0ca30c;
+  --accent: #3987e5;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--text-primary);
+  --color-ink-2: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-line: var(--border);
+  --color-grid: var(--grid);
+  --color-entry: var(--series-entry);
+  --color-exit: var(--series-exit);
+  --color-counter: var(--mode-counter);
+  --color-security: var(--mode-security);
+  --color-good: var(--status-good);
+  --color-good-ink: var(--text-good);
+  --color-warning: var(--status-warning);
+  --color-critical: var(--status-critical);
+  --color-accent: var(--accent);
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+html,
+body {
+  background: var(--page);
+  color: var(--text-primary);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Recharts: foco e texto seguem os tokens */
+.recharts-wrapper:focus,
+.recharts-surface:focus {
+  outline: none;
+}
+
+@keyframes alarm-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+.alarm-pulse {
+  animation: alarm-pulse 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .alarm-pulse {
+    animation: none;
+  }
+}

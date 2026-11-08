@@ -1,0 +1,112 @@
+menu "Porta Inteligente"
+
+    menu "Rede e servidor"
+        config PORTA_WIFI_SSID
+            string "Wi-Fi SSID"
+            default ""
+
+        config PORTA_WIFI_PASSWORD
+            string "Wi-Fi senha"
+            default ""
+
+        config PORTA_SERVER_URL
+            string "URL do servidor (HTTPS, sem barra no final)"
+            default "https://seu-projeto.vercel.app"
+            help
+                Base das rotas /api/device/heartbeat e /api/device/events.
+
+        config PORTA_DEVICE_TOKEN
+            string "Token do dispositivo"
+            default ""
+            help
+                Gerado por supabase/scripts/create_device.sql. Enviado como
+                Authorization: Bearer <token>.
+
+        config PORTA_HEARTBEAT_INTERVAL_MS
+            int "Intervalo do heartbeat (ms)"
+            range 1000 60000
+            default 3000
+            help
+                Também é a latência máxima para a placa receber troca de modo
+                ou comando de silenciar.
+
+        config PORTA_EVENT_FLUSH_INTERVAL_MS
+            int "Intervalo de envio de eventos (ms)"
+            range 200 60000
+            default 1000
+
+        config PORTA_HTTP_TIMEOUT_MS
+            int "Timeout HTTP (ms)"
+            default 10000
+    endmenu
+
+    menu "Comportamento"
+        config PORTA_EVENT_QUEUE_SIZE
+            int "Tamanho do buffer de eventos (offline)"
+            range 16 2048
+            default 256
+            help
+                Eventos ficam na RAM até o servidor confirmar. Se encher,
+                os mais antigos são descartados.
+
+        config PORTA_ARM_DELAY_S
+            int "Tempo para sair ao armar (s)"
+            range 0 300
+            default 30
+            help
+                Ao entrar em modo segurança, a porta pode ficar aberta por este
+                tempo sem disparar o alarme. 0 = dispara na hora.
+
+        config PORTA_FW_VERSION
+            string "Versão do firmware"
+            default "0.1.0"
+    endmenu
+
+    menu "Drivers (peças)"
+        choice PORTA_PRESENCE_DRIVER
+            prompt "Sensor de presença (entrada/saída)"
+            default PORTA_PRESENCE_DRIVER_MOCK
+            config PORTA_PRESENCE_DRIVER_MOCK
+                bool "Simulado (gera entradas/saídas aleatórias)"
+            # Ao adicionar uma peça real: crie components/drivers/presence_<peca>/
+            # e adicione uma opção aqui, ex.:
+            # config PORTA_PRESENCE_DRIVER_<PECA>
+            #     bool "<Nome da peça>"
+        endchoice
+
+        choice PORTA_DOOR_DRIVER
+            prompt "Sensor de porta (aberta/fechada)"
+            default PORTA_DOOR_DRIVER_MOCK
+            config PORTA_DOOR_DRIVER_MOCK
+                bool "Simulado (botão BOOT = porta aberta)"
+        endchoice
+
+        choice PORTA_ALARM_DRIVER
+            prompt "Atuador de alarme"
+            default PORTA_ALARM_DRIVER_MOCK
+            config PORTA_ALARM_DRIVER_MOCK
+                bool "Simulado (log + LED da placa)"
+        endchoice
+
+        config PORTA_MOCK_PRESENCE_MIN_S
+            int "Simulado: intervalo mínimo entre pessoas (s)"
+            depends on PORTA_PRESENCE_DRIVER_MOCK
+            default 5
+
+        config PORTA_MOCK_PRESENCE_MAX_S
+            int "Simulado: intervalo máximo entre pessoas (s)"
+            depends on PORTA_PRESENCE_DRIVER_MOCK
+            default 20
+
+        config PORTA_MOCK_DOOR_GPIO
+            int "Simulado: GPIO do botão que representa a porta"
+            depends on PORTA_DOOR_DRIVER_MOCK
+            default 0
+
+        config PORTA_MOCK_ALARM_LED_GPIO
+            int "Simulado: GPIO do LED do alarme (-1 desativa)"
+            depends on PORTA_ALARM_DRIVER_MOCK
+            default 2
+    endmenu
+
+endmenu

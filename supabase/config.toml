@@ -1,0 +1,11 @@
+# Configuração mínima para a Supabase CLI (opcional).
+# Com a CLI: `supabase link --project-ref <ref>` e `supabase db push`
+# aplicam os arquivos de supabase/migrations em ordem.
+project_id = "porta-inteligente"
+
+[auth]
+# Usuário único: cadastro público desligado
+enable_signup = false
+
+[auth.email]
+enable_signup = false
