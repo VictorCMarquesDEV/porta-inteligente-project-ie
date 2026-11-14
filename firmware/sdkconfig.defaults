@@ -10,6 +10,9 @@ CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
 CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_FULL=y
 CONFIG_ESP_TLS_USING_MBEDTLS=y
 
+# Tick de 1 ms: o HC-SR04 precisa de tempos curtos (eco de até ~18 ms, ciclo ≥ 60 ms)
+CONFIG_FREERTOS_HZ=1000
+
 # Pilha maior para a tarefa principal (TLS + JSON)
 CONFIG_ESP_MAIN_TASK_STACK_SIZE=6144
 

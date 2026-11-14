@@ -1,0 +1,4 @@
+# ESP-IDF v6.0 removeu o componente `json` do core; o cJSON agora vem do
+# Component Manager (mesma API). Funciona também na v5.3+.
+dependencies:
+  espressif/cjson: "^1.7.19"

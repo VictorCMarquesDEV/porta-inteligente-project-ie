@@ -43,6 +43,9 @@ porta-inteligente/
 │   └── components/
 │       ├── hal/                      # interfaces abstratas (presença, porta, alarme)
 │       ├── drivers/                  # ← AS PEÇAS FICAM AQUI (1 componente por peça)
+│       │   ├── presence_hcsr04/      #   2× HC-SR04 (fora + dentro) → entrada/saída
+│       │   ├── door_mc38/            #   MC-38, reed switch magnético da porta
+│       │   ├── alarm_buzzer/         #   buzzer PFD-21N30WQ via transistor NPN
 │       │   ├── presence_mock/        #   simulado: entradas/saídas aleatórias
 │       │   ├── door_mock/            #   simulado: botão BOOT = porta aberta
 │       │   └── alarm_mock/           #   simulado: log + LED da placa
@@ -63,7 +66,8 @@ porta-inteligente/
 │   ├── scripts/create_device.sql     # cadastra a placa e gera o token
 │   └── scripts/simulate_data.sql     # limpa tudo e gera 30 dias de dados de teste
 └── docs/
-    └── api.md                        # contrato detalhado da API da placa
+    ├── api.md                        # contrato detalhado da API da placa
+    └── hardware.md                   # peças, pinos, ligações e instalação dos sensores
 ```
 
 ---
@@ -94,7 +98,12 @@ porta-inteligente/
 
 ### 2.3 Contagem e ocupação
 
-- **R10.** Só há contagem no modo `counter`. O sensor é quem informa a **direção** (entrada ou saída).
+- **R10.** Só há contagem no modo `counter`. A direção vem de **dois sensores HC-SR04**, um **fora** e outro **dentro** do ambiente:
+  - **fora → dentro** = entrada;
+  - **dentro → fora** = saída;
+  - quem para num sensor e volta não é contado.
+
+  Os detalhes estão em [`docs/hardware.md`](docs/hardware.md).
 - **R11.** **Ocupação atual** = entradas − saídas **desde 00:00 do dia** (fuso `America/Recife`), **nunca negativa**. Ela zera todo dia à meia-noite.
 - **R12.** **Permanência média** é uma *estimativa* pela Lei de Little (W = L / λ): ocupação média ÷ taxa de entrada. Não identifica ninguém.
 
@@ -215,17 +224,23 @@ yarn dev                       # http://localhost:3000
 
 ### 8.2 Firmware (ESP-IDF)
 
-Pré-requisitos: **ESP-IDF v5.3 ou superior (série 5.x)** e a extensão ESP-IDF do VS Code.
+Pré-requisitos: **ESP-IDF v6.0** (também compila na v5.3+) e a extensão ESP-IDF do VS Code. O cJSON vem do Component Manager (`espressif/cjson`), que é baixado automaticamente no primeiro build.
+
+**Antes de ligar:** monte o circuito conforme [`docs/hardware.md`](docs/hardware.md). O ECHO dos HC-SR04 precisa do divisor 1k/2k, porque 5 V queima a entrada do ESP32.
 
 1. Abra a pasta `firmware/` no VS Code.
 2. **ESP-IDF: Set Espressif Device Target** → `esp32`.
 3. **ESP-IDF: SDK Configuration Editor (menuconfig)** → **Porta Inteligente**:
-   - *Rede e servidor*: SSID, senha, **URL do servidor** (ex.: `https://porta-inteligente.vercel.app`) e **token** (gerado na seção 9.4).
+   - *Rede e servidor*: SSID, senha, **URL do servidor** (`https://porta-inteligente.vercel.app`) e **token** (gerado na seção 9.4).
    - *Comportamento*: tempo para sair, tamanho do buffer.
-   - *Drivers (peças)*: por enquanto, os simulados.
+   - *Drivers (peças)*: o padrão já são as peças reais (2× HC-SR04, MC-38 e buzzer), com os pinos de [`docs/hardware.md`](docs/hardware.md).
 4. **Build, Flash and Monitor**.
+5. Ao ligar, **deixe a passagem livre por cerca de 1 s**: os HC-SR04 medem a distância de referência. O monitor serial mostra a referência e o limiar de cada sensor.
 
-Com os drivers simulados: pessoas "entram e saem" sozinhas a cada 5–20 s. **Segurar o botão BOOT = porta aberta.** O LED da placa (GPIO2) pisca quando o alarme está ligado.
+Para testar sem o hardware, troque qualquer peça por **Simulado** em *Drivers (peças)*:
+- **presença simulada:** pessoas "entram e saem" sozinhas a cada 5–20 s;
+- **porta simulada:** segurar o botão BOOT = porta aberta;
+- **alarme simulado:** o LED da placa (GPIO2) pisca.
 
 > Para testar a placa contra o `yarn dev` local, a URL precisa ser HTTPS acessível pela placa. Use a URL da Vercel ou um túnel HTTPS (ex.: `cloudflared tunnel --url http://localhost:3000`).
 
@@ -314,4 +329,9 @@ Pode rodar quantas vezes quiser: cada execução recomeça do zero. Os eventos g
 | Agenda não troca sozinha | `pg_cron` não habilitado ou job `apply-schedule` ausente (9.2) |
 | Gráficos não atualizam sozinhos | Tabelas fora da publicação `supabase_realtime` (9.3) |
 | Erro de TLS na placa | `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE` desligado, ou relógio muito errado |
-| Build do firmware: `json` não encontrado | ESP-IDF 6.x tirou o cJSON do core. Rode `idf.py add-dependency "espressif/cjson"` e troque `json` por `espressif__cjson` em `components/net_client/CMakeLists.txt` |
+| Build do firmware: `cJSON.h` não encontrado | O Component Manager não baixou o `espressif/cjson`. Confira a internet e rode o build de novo (ou `idf.py reconfigure`) |
+| Conta entrada como saída | Os sensores estão trocados: inverta os GPIOs *externo* e *interno* no menuconfig |
+| Conta pessoas que não passaram | Há algo na frente na hora da calibração, ou a margem está pequena: reinicie com a passagem livre ou aumente *Margem de detecção* |
+| Não conta ninguém | ECHO sem divisor ou mal ligado, sensores muito juntos (afaste para 15–30 cm), ou nenhuma superfície plana do outro lado |
+| Porta aparece invertida | O MC-38 é do tipo NA: mude *Nível lógico com a porta ABERTA* para 0 |
+| Buzzer apita ao ligar a placa | Falta o resistor de 10 kΩ entre a base do transistor e o GND |

@@ -65,28 +65,124 @@ menu "Porta Inteligente"
     menu "Drivers (peças)"
         choice PORTA_PRESENCE_DRIVER
             prompt "Sensor de presença (entrada/saída)"
-            default PORTA_PRESENCE_DRIVER_MOCK
+            default PORTA_PRESENCE_DRIVER_HCSR04
+            config PORTA_PRESENCE_DRIVER_HCSR04
+                bool "2x HC-SR04 (um fora, um dentro do ambiente)"
             config PORTA_PRESENCE_DRIVER_MOCK
                 bool "Simulado (gera entradas/saídas aleatórias)"
-            # Ao adicionar uma peça real: crie components/drivers/presence_<peca>/
-            # e adicione uma opção aqui, ex.:
-            # config PORTA_PRESENCE_DRIVER_<PECA>
-            #     bool "<Nome da peça>"
         endchoice
 
         choice PORTA_DOOR_DRIVER
             prompt "Sensor de porta (aberta/fechada)"
-            default PORTA_DOOR_DRIVER_MOCK
+            default PORTA_DOOR_DRIVER_MC38
+            config PORTA_DOOR_DRIVER_MC38
+                bool "MC-38 (reed switch magnético)"
             config PORTA_DOOR_DRIVER_MOCK
                 bool "Simulado (botão BOOT = porta aberta)"
         endchoice
 
         choice PORTA_ALARM_DRIVER
             prompt "Atuador de alarme"
-            default PORTA_ALARM_DRIVER_MOCK
+            default PORTA_ALARM_DRIVER_BUZZER
+            config PORTA_ALARM_DRIVER_BUZZER
+                bool "Buzzer PFD-21N30WQ (via transistor NPN)"
             config PORTA_ALARM_DRIVER_MOCK
                 bool "Simulado (log + LED da placa)"
         endchoice
+
+        # ---------------------------------------------------------------
+        menu "HC-SR04 — presença com direção"
+            depends on PORTA_PRESENCE_DRIVER_HCSR04
+
+            config PORTA_HCSR04_OUT_TRIG_GPIO
+                int "Sensor EXTERNO (lado de fora): GPIO do TRIG"
+                default 25
+            config PORTA_HCSR04_OUT_ECHO_GPIO
+                int "Sensor EXTERNO (lado de fora): GPIO do ECHO (via divisor 1k/2k)"
+                default 34
+            config PORTA_HCSR04_IN_TRIG_GPIO
+                int "Sensor INTERNO (lado de dentro): GPIO do TRIG"
+                default 26
+            config PORTA_HCSR04_IN_ECHO_GPIO
+                int "Sensor INTERNO (lado de dentro): GPIO do ECHO (via divisor 1k/2k)"
+                default 35
+
+            config PORTA_HCSR04_MAX_CM
+                int "Distância máxima considerada (cm)"
+                range 20 400
+                default 300
+                help
+                    Ecos acima disso são ignorados. Também define o timeout de
+                    espera do eco (cm × 58 µs, conforme o datasheet).
+
+            config PORTA_HCSR04_MARGIN_CM
+                int "Margem de detecção (cm)"
+                range 5 200
+                default 25
+                help
+                    No boot cada sensor mede a distância de referência (passagem
+                    vazia). Alguém é detectado quando a medida fica abaixo de
+                    referência − margem.
+
+            config PORTA_HCSR04_SLOT_MS
+                int "Intervalo entre disparos alternados (ms)"
+                range 33 200
+                default 35
+                help
+                    Os sensores disparam alternados (nunca juntos, para um não
+                    ouvir o eco do outro). Cada sensor dispara a cada 2 × este
+                    valor; o datasheet pede ciclo ≥ 60 ms.
+
+            config PORTA_HCSR04_PASSAGE_TIMEOUT_MS
+                int "Tempo máximo entre um sensor e o outro (ms)"
+                range 300 10000
+                default 1500
+                help
+                    Depois que a pessoa sai do primeiro sensor, ela tem este
+                    tempo para chegar ao segundo. Se não chegar (desistiu),
+                    nada é contado.
+        endmenu
+
+        menu "MC-38 — sensor de porta"
+            depends on PORTA_DOOR_DRIVER_MC38
+
+            config PORTA_MC38_GPIO
+                int "GPIO do MC-38 (outro fio no GND; usa pull-up interno)"
+                default 27
+            config PORTA_MC38_OPEN_LEVEL
+                int "Nível lógico com a porta ABERTA"
+                range 0 1
+                default 1
+                help
+                    MC-38 fecha o contato com o ímã junto (porta fechada → GPIO
+                    em 0) e abre ao afastar (porta aberta → pull-up leva a 1).
+                    Troque para 0 se a sua peça for do tipo NA.
+            config PORTA_MC38_DEBOUNCE_MS
+                int "Debounce (ms)"
+                range 10 1000
+                default 50
+        endmenu
+
+        menu "Buzzer — alarme"
+            depends on PORTA_ALARM_DRIVER_BUZZER
+
+            config PORTA_BUZZER_GPIO
+                int "GPIO que aciona o transistor do buzzer"
+                default 32
+            config PORTA_BUZZER_ACTIVE_LEVEL
+                int "Nível que LIGA o buzzer"
+                range 0 1
+                default 1
+                help
+                    1 para transistor NPN no lado baixo (base pelo resistor de 1k).
+            config PORTA_BUZZER_SOFT_BEEP
+                bool "Bipe por software"
+                default n
+                help
+                    Deixe desligado se usar o fio AZUL (−pulso) do buzzer: ele já
+                    bipa sozinho a ~3 Hz. Ligue se usar o fio PRETO (−contínuo) e
+                    quiser bipe intermitente.
+        endmenu
 
         config PORTA_MOCK_PRESENCE_MIN_S
             int "Simulado: intervalo mínimo entre pessoas (s)"
