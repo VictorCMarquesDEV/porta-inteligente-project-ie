@@ -111,7 +111,7 @@ porta-inteligente/
 
 - **R13.** A agenda é **opcional**, com liga/desliga na tela **Configurações**.
 - **R14.** Os intervalos cadastrados são os **horários de funcionamento**. **Dentro** de um intervalo vale `counter`; **fora** de todos, vale `security`.
-- **R15.** Cada dia da semana pode ter vários intervalos. Eles **não podem se sobrepor** no mesmo dia e o fim deve ser depois do início. Para passar da meia-noite, divide-se em dois dias (ex.: 22:00–23:59 e 00:00–02:00).
+- **R15.** Cada dia da semana pode ter vários intervalos. Eles **não podem se sobrepor** no mesmo dia e o fim deve ser depois do início. O fim pode ser **24:00** (fim do dia). Para passar da meia-noite, divide-se em dois dias (ex.: 22:00–24:00 e 00:00–02:00). Não use 23:59: o minuto 23:59–00:00 ficaria em segurança.
 - **R16.** Quem aplica a agenda é o **servidor** (pg_cron, **a cada minuto**). A placa não conhece a agenda, só recebe o modo.
 - **R17.** **Troca manual com a agenda ligada:** vale **até a próxima transição da agenda**. Depois disso a agenda volta a mandar. O painel mostra "Troca manual ativa até HH:MM". Se a agenda nunca muda (ex.: sem intervalos), a troca manual vale até a próxima troca manual.
 - **R18.** Salvar a agenda **cancela qualquer troca manual** e aplica a agenda imediatamente.
@@ -269,6 +269,7 @@ Pode rodar quantas vezes quiser: cada execução recomeça do zero. Os eventos g
    1. `supabase/migrations/20261108000000_init.sql`
    2. `supabase/migrations/20261108000100_functions.sql`
    3. `supabase/migrations/20261108000200_cron.sql`
+   4. `supabase/migrations/20261126000000_fixes.sql`
 
    *(Alternativa com a Supabase CLI: `supabase link --project-ref <ref>` e `supabase db push`.)*
 4. Confira em **Integrations → Cron** (ou `select * from cron.job;`) se o job **`apply-schedule`** está ativo, rodando `* * * * *`.
@@ -328,6 +329,7 @@ Pode rodar quantas vezes quiser: cada execução recomeça do zero. Os eventos g
 | Modo fica em "Aplicando na placa…" | Placa offline. Veja "Saúde da placa" e o monitor serial. |
 | Agenda não troca sozinha | `pg_cron` não habilitado ou job `apply-schedule` ausente (9.2) |
 | Gráficos não atualizam sozinhos | Tabelas fora da publicação `supabase_realtime` (9.3) |
+| Placa: `No matching trusted root certificate found` / `-0x3000` | A cadeia do servidor termina numa raiz fora do bundle. Veja [`firmware/certs/README.md`](firmware/certs/README.md) e confira no menuconfig (*Component config → mbedTLS → Certificate Bundle*) se o bundle personalizado e o suporte a cruzados estão ligados |
 | Erro de TLS na placa | `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE` desligado, ou relógio muito errado |
 | Build do firmware: `cJSON.h` não encontrado | O Component Manager não baixou o `espressif/cjson`. Confira a internet e rode o build de novo (ou `idf.py reconfigure`) |
 | Conta entrada como saída | Os sensores estão trocados: inverta os GPIOs *externo* e *interno* no menuconfig |

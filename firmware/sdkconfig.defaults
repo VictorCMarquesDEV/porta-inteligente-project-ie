@@ -10,6 +10,18 @@ CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
 CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_FULL=y
 CONFIG_ESP_TLS_USING_MBEDTLS=y
 
+# O Vercel (*.vercel.app) envia a cadeia:
+#   *.vercel.app → WR1 → GTS Root R1 (cruzado, assinado pela GlobalSign Root CA)
+# O bundle procura o EMISSOR do último certificado (GlobalSign Root CA), que saiu
+# da lista da Mozilla → "No matching trusted root certificate found".
+# 1) Faz o bundle aceitar o próprio GTS Root R1 quando ele chega cruzado
+#    (ESP-IDF 5.4+; em versões antigas a opção é ignorada com um aviso).
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_CROSS_SIGNED_VERIFY=y
+# 2) Reforço que funciona em qualquer versão: adiciona a GlobalSign Root CA ao bundle.
+#    Caminho relativo à pasta firmware/. Ver firmware/certs/README.md.
+CONFIG_MBEDTLS_CUSTOM_CERTIFICATE_BUNDLE=y
+CONFIG_MBEDTLS_CUSTOM_CERTIFICATE_BUNDLE_PATH="certs/globalsign_root_ca.pem"
+
 # Tick de 1 ms: o HC-SR04 precisa de tempos curtos (eco de até ~18 ms, ciclo ≥ 60 ms)
 CONFIG_FREERTOS_HZ=1000
 

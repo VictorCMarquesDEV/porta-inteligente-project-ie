@@ -117,6 +117,7 @@ static bool do_heartbeat(void)
         bool already = false;
         for (size_t i = 0; i < s_ack_count; i++) already |= s_acks[i] == cid;
         if (already) continue;
+        if (s_ack_count >= MAX_ACKS) break;
 
         if (strcmp(type->valuestring, "silence_alarm") == 0) {
             ESP_LOGI(TAG, "comando %" PRIu32 ": silenciar alarme", cid);
@@ -124,7 +125,7 @@ static bool do_heartbeat(void)
         } else {
             ESP_LOGW(TAG, "comando desconhecido: %s", type->valuestring);
         }
-        if (s_ack_count < MAX_ACKS) s_acks[s_ack_count++] = cid;
+        s_acks[s_ack_count++] = cid;
     }
 
     cJSON_Delete(resp);
@@ -193,14 +194,17 @@ static void sync_task(void *arg)
 
         int64_t now = esp_timer_get_time() / 1000; // ms
         bool ok = true;
+        bool attempted = false; // só uma requisição de verdade mexe no contador de falhas
 
         if (now >= next_hb) {
+            attempted = true;
             ok = do_heartbeat();
             next_hb = now + CONFIG_PORTA_HEARTBEAT_INTERVAL_MS;
         }
 
         if (ok && now >= next_flush && event_queue_count() > 0) {
             if (time_is_synced()) {
+                attempted = true;
                 ok = flush_events();
                 // Ainda tem fila (estava offline)? envia o próximo lote logo
                 next_flush = now + (event_queue_count() > 0 && ok ? 200 : CONFIG_PORTA_EVENT_FLUSH_INTERVAL_MS);
@@ -210,7 +214,8 @@ static void sync_task(void *arg)
             }
         }
 
-        if (ok) {
+        if (!attempted) {
+        } else if (ok) {
             fails = 0;
         } else {
             // Backoff exponencial em falha de rede/servidor

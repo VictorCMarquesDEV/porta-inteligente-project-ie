@@ -58,7 +58,7 @@ export function ScheduleForm({
     const last = intervals.filter((i) => i.weekday === weekday).sort((a, b) => a.end_time.localeCompare(b.end_time)).at(-1)
     const start = last ? last.end_time : '08:00'
     const [h] = start.split(':').map(Number)
-    const end = `${String(Math.min(h + 4, 23)).padStart(2, '0')}:${h + 4 > 23 ? '59' : start.split(':')[1]}`
+    const end = h + 4 >= 24 ? '24:00' : `${String(h + 4).padStart(2, '0')}:${start.split(':')[1]}`
     setIntervals((prev) => [...prev, { key: newKey(), weekday, start_time: start, end_time: end }])
   }
   const copyMondayToWeekdays = () => {
@@ -123,7 +123,7 @@ export function ScheduleForm({
           <div>
             <h2 className="text-sm font-semibold">Horários de funcionamento</h2>
             <p className="mt-0.5 text-xs text-muted">
-              Para passar da meia-noite, divida em dois dias (ex.: 22h00–23h59 e 00h00–02h00).
+              Para passar da meia-noite, divida em dois dias (ex.: 22h00–24h00 e 00h00–02h00).
             </p>
           </div>
           <button
@@ -158,6 +158,7 @@ export function ScheduleForm({
                         <span className="text-muted">–</span>
                         <TimeInput
                           value={i.end_time}
+                          end
                           invalid={!!err}
                           label={`${WEEKDAYS_PT[d]}: fim`}
                           onChange={(v) => update(i.key, { end_time: v })}
@@ -212,15 +213,13 @@ export function ScheduleForm({
   )
 }
 
-// Opções de 15 em 15 min + 23:59 (fim do dia). Valor interno "HH:MM"; exibição "HHhMM".
-const TIME_OPTIONS = [
-  ...Array.from({ length: 96 }, (_, i) => {
-    const h = String(Math.floor(i / 4)).padStart(2, '0')
-    const m = String((i % 4) * 15).padStart(2, '0')
-    return `${h}:${m}`
-  }),
-  '23:59',
-]
+// Opções de 15 em 15 min. Valor interno "HH:MM"; exibição "HHhMM".
+const START_OPTIONS = Array.from({ length: 96 }, (_, i) => {
+  const h = String(Math.floor(i / 4)).padStart(2, '0')
+  const m = String((i % 4) * 15).padStart(2, '0')
+  return `${h}:${m}`
+})
+const END_OPTIONS = [...START_OPTIONS.slice(1), '24:00']
 const showTime = (v: string) => v.replace(':', 'h')
 
 function TimeInput({
@@ -228,23 +227,25 @@ function TimeInput({
   onChange,
   invalid,
   label,
+  end = false,
 }: {
   value: string
   onChange: (v: string) => void
   invalid: boolean
   label: string
+  end?: boolean
 }) {
+  const base = end ? END_OPTIONS : START_OPTIONS
   // Valor salvo fora da grade de 15 min continua aparecendo como opção
-  const options = TIME_OPTIONS.includes(value) ? TIME_OPTIONS : [...TIME_OPTIONS, value].sort()
+  const options = base.includes(value) ? base : [...base, value].sort()
   return (
     <select
       value={value}
       aria-label={label}
       aria-invalid={invalid}
       onChange={(e) => onChange(e.target.value)}
-      className={`tabular h-9 rounded-lg border bg-page px-2 text-sm outline-none focus:ring-2 focus:ring-accent/25 ${
-        invalid ? 'border-critical' : 'border-line focus:border-accent'
-      }`}
+      className={`tabular h-9 rounded-lg border bg-page px-2 text-sm outline-none focus:ring-2 focus:ring-accent/25 ${invalid ? 'border-critical' : 'border-line focus:border-accent'
+        }`}
     >
       {options.map((t) => (
         <option key={t} value={t}>

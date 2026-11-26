@@ -6,12 +6,13 @@ import { createClient, getUser } from '@/lib/supabase/server'
 import type { ActionResult } from './device'
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Horário inválido')
+const endTime = z.string().regex(/^(([01]\d|2[0-3]):[0-5]\d|24:00)$/, 'Horário inválido')
 
 const intervalSchema = z
   .object({
     weekday: z.number().int().min(0).max(6),
     start_time: time,
-    end_time: time,
+    end_time: endTime,
   })
   .refine((i) => i.end_time > i.start_time, { message: 'O fim deve ser depois do início' })
 
